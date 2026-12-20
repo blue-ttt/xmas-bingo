@@ -22,15 +22,16 @@
             .bingoBtn:active{ background-color: #ccc; box-shadow: none; transform: translate(0, 0); }
 
             .bingo-world{ position: fixed; top: 0; left: 0; width: 70%; height: 100%; z-index: 0; }
-            .bingo-world .img-base{ position: absolute; bottom: 0px; left: 0px; height: 280px; z-index: 2; }
+            .stage{ position: absolute; width: 100%; max-width: 1000px; aspect-ratio: 10 / 7; bottom: 0; }
+            .bingo-world .img-base{ position: absolute; bottom: 0px; left: 0px; width: 100%; z-index: 2; }
 
-            .bingo-world .img-press{ position: absolute; top: -250px; left: 200px; width: 220px; transition: all 0.5s ease-in-out; transform: scale(1.1); z-index: 9; }
+            .bingo-world .img-press{ position: absolute; top: -250px; left: 22%; width: 22%; transition: all 0.5s ease-in-out; transform: scale(1.1); z-index: 9; }
             .bingo-world .img-press #machinesHandle{ transform-box: fill-box; transform-origin: 50% 100%; }
             .bingo-world .img-press #目{ animation: press-do-eyemove 2s ease forwards; }
 
             .bingo-world .img-push{ position: absolute; top: 0px; right: -220px; width: 420px; transition: all 0.5s ease-in-out; z-index: 7; }
-            .bingo-world .img-present{ width: 70px; display: block; position: absolute; top: 420px; left: 280px; opacity: 0; z-index: 8; }
-            .bingo-world .new-material{ display: inline-block; position: absolute; top: 420px; left: 280px; z-index: 8; font-size: 70px; }
+            .bingo-world .img-present{ display: block; position: absolute; left: 28%; top: 55%; width: 7%; opacity: 0; z-index: 8; }
+            .bingo-world .new-material{ display: inline-block; position: absolute;  left: 28%; top: 55%; z-index: 8; font-size: 80px; }
 
             .bingo-info{ position: fixed; top: 0; right: 0; width: 30%; height: 100%; z-index: 0; padding: 10px 8px; z-index: 10; display: flex; flex-direction: column; align-items: center; }
             .bingo-info .img-check{ position: absolute; top: 10px; right: 0px; width: 60px; transition: all 0.5s ease-in-out; }
@@ -97,6 +98,8 @@
                 <button onclick="ruleColse()" class="closeBtn">×</button>
             </div>
             <div class="bingo-world">
+                <div class="stage">
+                <!-- 土台 -->
                 <svg class="img-base" viewBox="0 0 3337 980" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xml:space="preserve" xmlns:affinity="https://www.affinity.studio/" style="fill-rule:evenodd;clip-rule:evenodd;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:1.5;">
     <g transform="matrix(1,0,0,1,-16200,-2024.811145)">
         <g id="ベルトコンベヤa" transform="matrix(0.672455,0,0,1,3416.796664,-96.006161)">
@@ -225,8 +228,8 @@
             </g>
         </g>
     </g>
-</svg>
-
+                </svg>
+                <!-- プレゼント -->
                 <svg class="img-present" viewBox="0 0 2244 2238" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xml:space="preserve" xmlns:affinity="https://www.affinity.studio/" style="fill-rule:evenodd;clip-rule:evenodd;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:1.5;">
     <g transform="matrix(1,0,0,1,-13028.07687,-399.535926)">
         <g id="プレゼント" transform="matrix(2.025702,0,0,2.025702,-14029.547464,-1684.645912)">
@@ -286,7 +289,7 @@
             </g>
         </g>
     </g>
-</svg>
+                </svg>
                 <div class="new-material"></div>
 
                 <!-- プレス機器と小人のイラスト -->
@@ -478,7 +481,7 @@
             </g>
         </g>
     </g>
-</svg>
+                </svg>
                 <!-- 押す係 -->
                 <svg class="img-push" viewBox="0 0 2191 2050" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xml:space="preserve" xmlns:affinity="https://www.affinity.studio/" style="fill-rule:evenodd;clip-rule:evenodd;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:1.5;">
     <g transform="matrix(1,0,0,1,-18764.770358,0)">
@@ -641,8 +644,9 @@
             </g>
         </g>
     </g>
-</svg>
+                </svg>
 
+                </div>
             </div>
             <div class="bingo-info wood-background">
                 <h2>記録室</h2>
@@ -741,7 +745,8 @@
             </g>
         </g>
     </g>
-</svg>
+                </svg>
+
                 <div class="now-number paper"><small>シリアルナンバー</small><div class="number"></div></div>
                 <div class="history"></div>
                 <button class="bingoBtn" onclick="bingoStart();">製造</button>
@@ -800,9 +805,9 @@
                             { translate: "0% 0%", opacity: "0", rotate: "0deg", offset: 0 },
                             { translate: "0% 0%", opacity: "0", rotate: "0deg", offset: 0.39 },
                             { translate: "0% 0%", opacity: "1", rotate: "0deg", offset: 0.4 },
-                            { translate: "450px 0%", opacity: "1", rotate: "0deg", offset: 0.89 },
-                            { translate: "450px 80px", opacity: "1", rotate: "10deg", offset: 0.95 },
-                            { translate: "450px 520px", opacity: "0.5", rotate: "270deg", offset: 1 },
+                            { translate: "640% 0%", opacity: "1", rotate: "0deg", offset: 0.89 },
+                            { translate: "640% 80px", opacity: "1", rotate: "10deg", offset: 0.95 },
+                            { translate: "640% 740%", opacity: "0.5", rotate: "270deg", offset: 1 },
                         ],
                         {
                             duration: 2200,
