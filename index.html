@@ -15,14 +15,16 @@
             button{ cursor: pointer; }
             .closeBtn{ position: absolute; bottom: 30px; left: 50%; transform: translateX(-50%); display: flex; justify-content: center; width: 100px; height: 30px; background-color: #ccc; }
             img{ user-select: none; -webkit-user-drag: none; user-drag: none; }
+            #playmusicBtn{ position: fixed; top: 0; left: 0; z-index: 20; width: 20px; background-color: #139e59; border: none; color: #fff; border-radius: 50%; }
 
             .bingoBtn{ height: 50px; width: 200px; background-color: #fff; box-shadow: 5px 5px 0px 5px #006633; border-radius: 40px; margin-top: auto; border: none; transform: translate(-10px, -10px); transition: all 0.3s ease; padding: 0; }
             .bingoBtn:hover{ background-color: #ddd; }
             .bingoBtn:active{ background-color: #ccc; box-shadow: none; transform: translate(0, 0); }
 
             .bingo-world{ position: fixed; top: 0; left: 0; width: 70%; height: 100%; z-index: 0; }
-            .bingo-world .img-base{ position: absolute; bottom: 0px; left: 0px; width: 100%; z-index: 2; }
-            .bingo-world .img-press{ position: absolute; top: -250px; left: 20%; width: 220px; transition: all 0.5s ease-in-out; transform: scale(1.2); z-index: 9; }
+            .bingo-world .img-base{ position: absolute; bottom: 0px; left: 0px; height: 280px; z-index: 2; }
+
+            .bingo-world .img-press{ position: absolute; top: -250px; left: 200px; width: 220px; transition: all 0.5s ease-in-out; transform: scale(1.1); z-index: 9; }
             .bingo-world .img-press #machinesHandle{ transform-box: fill-box; transform-origin: 50% 100%; }
             .bingo-world .img-press #目{ animation: press-do-eyemove 2s ease forwards; }
 
@@ -33,7 +35,8 @@
             .bingo-info{ position: fixed; top: 0; right: 0; width: 30%; height: 100%; z-index: 0; padding: 10px 8px; z-index: 10; display: flex; flex-direction: column; align-items: center; }
             .bingo-info .img-check{ position: absolute; top: 10px; right: 0px; width: 60px; transition: all 0.5s ease-in-out; }
             .bingo-info .img-check #目, .bingo-info .img-check #口, .bingo-info .img-check #左腕, .bingo-info .img-check #鉛筆{ animation: checker-eyemove 5s ease infinite; }
-            .bingo-info .now-number{ width: 180px; height: 180px; display: flex; flex-direction: column; align-items: center; justify-content: center; background-color: #f6f3eb; border-radius: 2px; box-shadow: inset 0 0 24px rgba(120, 100, 70, 0.28), 0 8px 20px rgba(0, 0, 0, 0.18); rotate: -8deg; }
+            .bingo-info .now-number{ width: 180px; height: 180px; display: flex; flex-direction: column; align-items: center; justify-content: center; background-color: #f6f3eb; border-radius: 2px; box-shadow: inset 0 0 24px rgba(120, 100, 70, 0.28), 0 8px 20px rgba(0, 0, 0, 0.18); rotate: -8deg; transition: all 0.3s ease; }
+            .bingo-info .now-number:hover{ rotate: -5deg; scale: 1.05; }
             .bingo-info .now-number p{ font-size: 100px; font-family: 'Mountains of Christmas', sans-serif; color: #004724; rotate: 10deg; margin: 0; }
             .bingo-info .now-number small{ font-size: 12px; color: #004724; margin: 0; }
             .bingo-info .history{ width: 100%; height: max-content; max-height: 50%; overflow-y: scroll; padding: 20px 10px; display: flex; flex-direction: row; align-items: center; justify-content: center; flex-wrap: wrap; }
@@ -42,9 +45,9 @@
             .bingo-info .history p:active{ rotate: 30deg; }
 
             .rule{ position: absolute; top: 0px; left: 0px; width: 100%; height: 100%; z-index: 20; margin: 0; color: #fff; display: flex; flex-direction: column; align-items: center; }
-            .rule ol{ list-style: none; counter-reset: step; padding-left: 0; width: 100%; }
-            .rule ol li{ counter-increment: step; position: relative; padding-left: 42px; display: flex; flex-direction: row; align-items: center; height: max-content; width: 100%; }
-            .rule ol li::before { content: counter(step); width: 42px; height: 42px; border-radius: 50%; background: #006633; color: #fff; font-size: 20px; display: flex; justify-content: center; align-items: center; box-shadow: 0 0 20px #555555aa; font-weight: bold; margin: 5px; margin-right: 20px; }
+            .rule ol{ list-style: none; counter-reset: step; padding-left: 0; width: 85%; rotate: -3deg; }
+            .rule ol li{ counter-increment: step; position: relative; padding-left: 42px; rotate: 1deg; display: flex; flex-direction: row; align-items: center; height: max-content; width: 100%; }
+            .rule ol li::before { content: counter(step); width: 42px; height: 42px; border-radius: 50%; background: #006633; color: #fff; font-size: 20px; display: flex; justify-content: center; align-items: center; font-weight: bold; margin: 5px; margin-right: 20px; }
 
             .title{ display: flex; position: fixed; top: 20px; left: 50%; transform: translateX(-50%); font-size: 80px; margin: 0; text-shadow: 0 0 30px #ffffffaa; }
             .wood-background{ background-color: #8B5A2B; background-image: /* 木目の年輪・繊維の表現 */repeating-linear-gradient( 0deg, rgba(255, 255, 255, 0.05) 0px, rgba(255, 255, 255, 0.05) 1px, transparent 1px, transparent 4px ), repeating-linear-gradient( 0deg, rgba(0, 0, 0, 0.15) 0px, rgba(0, 0, 0, 0.15) 2px, transparent 2px, transparent 12px ), linear-gradient( 135deg, #af6e31 0%, #5e3c1d 50% ); }
@@ -80,12 +83,13 @@
         </style>
         </head>
         <body>
-            <audio src="https://files.catbox.moe/nfq21y.mp3" loop autoplay style="position: fixed; z-index: 100;"></audio>
+            <audio src="https://files.catbox.moe/nfq21y.mp3" loop id="audio" style="position: fixed; z-index: 100;"></audio>
             <h1 class="title">Bingo Game!</h1>
+            <button id="playmusicBtn">▶︎</button>
             <dotlottie-wc src="snow.lottie" class="snow-animation" autoplay loop></dotlottie-wc>
             <div class="rule wood-background">
                 <h1>ルール</h1>
-                <ol>
+                <ol class="paper">
                     <li>カードに　表示された数字の　穴をあける</li>
                     <li>ビンゴになったら　前に来てください</li>
                     <li>景品は1人１回まで</li>
@@ -641,7 +645,7 @@
 
             </div>
             <div class="bingo-info wood-background">
-                <h2>記録</h2>
+                <h2>記録室</h2>
                 <!-- 記録係 -->
                 <svg class="img-check" viewBox="0 0 288 844" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xml:space="preserve" xmlns:affinity="https://www.affinity.studio/" style="fill-rule:evenodd;clip-rule:evenodd;stroke-linejoin:round;stroke-miterlimit:2;">
     <g transform="matrix(1,0,0,1,-15608.462285,-956.329445)">
@@ -746,6 +750,11 @@
                 function ruleColse() {
                     document.querySelector('.rule').style.display = 'none';
                 }
+                const audio_html = document.getElementById('audio');
+                const playmusic_btn = document.getElementById('playmusicBtn');
+                playmusic_btn.addEventListener('click', () => {
+                    audio_html.play();
+                });
 
                 // -- ビンゴの配列をあらかじめ作成 --
                 const numbers = Array.from({length: 75 }, (_, i) => i + 1);
@@ -805,10 +814,10 @@
                     // プレス係
                     const pless_anime = charactor_press.animate(
                         [
-                            { transform: "scale(1.2)", top: "-250px", offset: 0 },
+                            { transform: "scale(1.1)", top: "-250px", offset: 0 },
                             { transform: "scale(1.3)", top: "-125px", offset: 0.55 },
-                            { transform: "scale(1.2)", top: "-250px", offset: 0.9 },
-                            { transform: "scale(1.2)", top: "-250px", offset: 1 },
+                            { transform: "scale(1.1)", top: "-250px", offset: 0.9 },
+                            { transform: "scale(1.1)", top: "-250px", offset: 1 },
                         ],
                         {
                             duration: 1500,
