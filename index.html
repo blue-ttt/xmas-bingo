@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>ビンゴゲーム</title>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@400;700&display=swap" rel="stylesheet">
+        <script src="https://unpkg.com/@lottiefiles/dotlottie-wc@latest/dist/dotlottie-wc.js" type="module"></script>
+        <style>
+            :root{ color-scheme: light dark; }
+            body{ font-family: "Klee One", sans-serif; background: #006633; margin: 0; width: 100vw; user-select: none; }
+            *, *::before, *::after{ box-sizing: border-box; font-family: "Klee One", sans-serif; }
+            h1, h2, h3{ font-family: 'Mountains of Christmas', serif; color: #fff; }
+            .snow-animation{ width: 100vw; height: 100vh; padding: 0; margin: 0; z-index: -1; }
+            button{ cursor: pointer; }
+            .closeBtn{ position: absolute; bottom: 30px; left: 50%; transform: translateX(-50%); display: flex; justify-content: center; width: 100px; height: 30px; background-color: #ccc; }
+            img{ user-select: none; -webkit-user-drag: none; user-drag: none; }
+
+            .bingoBtn{ height: 50px; width: 200px; background-color: #fff; box-shadow: 5px 5px 0px 5px #006633; border-radius: 40px; margin-top: auto; border: none; transform: translate(-10px, -10px); transition: all 0.3s ease; padding: 0; }
+            .bingoBtn:hover{ background-color: #ddd; }
+            .bingoBtn:active{ background-color: #ccc; box-shadow: none; transform: translate(0, 0); }
+
+            .bingo-world{ position: fixed; top: 0; left: 0; width: 70%; height: 100%; z-index: 0; }
+            .bingo-world .img-base{ position: absolute; bottom: 0px; left: 0px; width: 100%; z-index: 2; }
+            .bingo-world .img-press{ position: absolute; top: -250px; left: 20%; width: 220px; transition: all 0.5s ease-in-out; transform: scale(1.2); z-index: 9; }
+            .bingo-world .img-press #machinesHandle{ transform-box: fill-box; transform-origin: 50% 100%; }
+            .bingo-world .img-press #目{ animation: press-do-eyemove 2s ease forwards; }
+
+            .bingo-world .img-push{ position: absolute; top: 0px; right: -220px; width: 420px; transition: all 0.5s ease-in-out; z-index: 7; }
+            .bingo-world .img-present{ width: 70px; display: block; position: absolute; top: 420px; left: 280px; opacity: 0; z-index: 8; }
+            .bingo-world .new-material{ display: inline-block; position: absolute; top: 420px; left: 280px; z-index: 8; font-size: 70px; }
+
+            .bingo-info{ position: fixed; top: 0; right: 0; width: 30%; height: 100%; z-index: 0; padding: 10px 8px; z-index: 10; display: flex; flex-direction: column; align-items: center; }
+            .bingo-info .img-check{ position: absolute; top: 10px; right: 0px; width: 60px; transition: all 0.5s ease-in-out; }
+            .bingo-info .img-check #目, .bingo-info .img-check #口, .bingo-info .img-check #左腕, .bingo-info .img-check #鉛筆{ animation: checker-eyemove 5s ease infinite; }
+            .bingo-info .now-number{ width: 180px; height: 180px; display: flex; flex-direction: column; align-items: center; justify-content: center; background-color: #f6f3eb; border-radius: 2px; box-shadow: inset 0 0 24px rgba(120, 100, 70, 0.28), 0 8px 20px rgba(0, 0, 0, 0.18); rotate: -8deg; }
+            .bingo-info .now-number p{ font-size: 100px; font-family: 'Mountains of Christmas', sans-serif; color: #004724; rotate: 10deg; margin: 0; }
+            .bingo-info .now-number small{ font-size: 12px; color: #004724; margin: 0; }
+            .bingo-info .history{ width: 100%; height: max-content; max-height: 50%; overflow-y: scroll; padding: 20px 10px; display: flex; flex-direction: row; align-items: center; justify-content: center; flex-wrap: wrap; }
+            .bingo-info .history p{ margin: 8px; background: radial-gradient(circle at 30% 20%, #139e59, #004724); box-shadow: 3px 3px 30px 1px #004724; color: #fff; width: 80px; height: 80px; border-radius: 50%; display: flex; justify-content: center; align-items: center; transition: all 0.2s ease; }
+            .bingo-info .history p:hover{ scale: 1.1; }
+            .bingo-info .history p:active{ rotate: 30deg; }
+
+            .rule{ position: absolute; top: 0px; left: 0px; width: 100%; height: 100%; z-index: 20; margin: 0; color: #fff; display: flex; flex-direction: column; align-items: center; }
+            .rule ol{ list-style: none; counter-reset: step; padding-left: 0; width: 100%; }
+            .rule ol li{ counter-increment: step; position: relative; padding-left: 42px; display: flex; flex-direction: row; align-items: center; height: max-content; width: 100%; }
+            .rule ol li::before { content: counter(step); width: 42px; height: 42px; border-radius: 50%; background: #006633; color: #fff; font-size: 20px; display: flex; justify-content: center; align-items: center; box-shadow: 0 0 20px #555555aa; font-weight: bold; margin: 5px; margin-right: 20px; }
+
+            .title{ display: flex; position: fixed; top: 20px; left: 50%; transform: translateX(-50%); font-size: 80px; margin: 0; text-shadow: 0 0 30px #ffffffaa; }
+            .wood-background{ background-color: #8B5A2B; background-image: /* 木目の年輪・繊維の表現 */repeating-linear-gradient( 0deg, rgba(255, 255, 255, 0.05) 0px, rgba(255, 255, 255, 0.05) 1px, transparent 1px, transparent 4px ), repeating-linear-gradient( 0deg, rgba(0, 0, 0, 0.15) 0px, rgba(0, 0, 0, 0.15) 2px, transparent 2px, transparent 12px ), linear-gradient( 135deg, #af6e31 0%, #5e3c1d 50% ); }
+            @keyframes checker-eyemove{
+                0%{ translate: 0 0; }
+                40%{ translate: 0 10px; }
+                80%{ translate: 0 0; }
+                100%{ translate: 0 0; }
+            }
+            @keyframes press-do-eyemove{
+                0%{ translate: 0 0; }
+                50%{ translate: 0 10px; }
+                100%{ translate: 0 0; }
+            }
+            @keyframes presentMove{
+                0%{ translate: 0% 0%; opacity: 0; }
+                19%{ translate: 0% 0%; opacity: 0; }
+                20%{ translate: 0% 0%; opacity: 1; }
+                70%{ translate: 450px 0%; }
+                100%{ translate: 450px 80px; }
+            }
+            .paper {
+  background-color: #f6f3eb;
+  color: #2b2b2b;
+  padding: 24px;
+  border-radius: 2px;
+  box-shadow:
+    inset 0 0 24px rgba(120, 100, 70, 0.28),
+    0 8px 20px rgba(0, 0, 0, 0.18);
+  position: relative;
+}
+
+        </style>
+        </head>
+        <body>
+            <audio src="https://files.catbox.moe/nfq21y.mp3" loop autoplay style="position: fixed; z-index: 100;"></audio>
+            <h1 class="title">Bingo Game!</h1>
+            <dotlottie-wc src="snow.lottie" class="snow-animation" autoplay loop></dotlottie-wc>
+            <div class="rule wood-background">
+                <h1>ルール</h1>
+                <ol>
+                    <li>カードに　表示された数字の　穴をあける</li>
+                    <li>ビンゴになったら　前に来てください</li>
+                    <li>景品は1人１回まで</li>
+                </ol>
+                <button onclick="ruleColse()" class="closeBtn">×</button>
+            </div>
+            <div class="bingo-world">
+                <svg class="img-base" viewBox="0 0 3337 980" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xml:space="preserve" xmlns:affinity="https://www.affinity.studio/" style="fill-rule:evenodd;clip-rule:evenodd;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:1.5;">
+    <g transform="matrix(1,0,0,1,-16200,-2024.811145)">
+        <g id="ベルトコンベヤa" transform="matrix(0.672455,0,0,1,3416.796664,-96.006161)">
+            <g transform="matrix(0.039573,0,0,0.394214,18368.68053,1913.363389)">
+                <rect x="16200" y="2070" width="4000" height="930" style="fill:rgb(117,193,207);"/>
+            </g>
+            <g transform="matrix(0.387205,0,0,0.290988,11819.421194,1613.012899)">
+                <path d="M21397.041,1997.832C21397.041,1997.832 21492.552,2002.979 21492.55,2154.141C21492.549,2176.099 21490.071,2292.445 21490.071,2292.445C21490.071,2292.445 20339.664,3842.241 20210.27,3836.468C20203.018,3836.144 20370.131,3846.331 20382.933,3390.741C20393.706,3007.394 20187.37,3000 20187.37,3000L18569.851,3041.371L18569.851,1997.832L21397.041,1997.832Z" style="fill:rgb(162,148,98);"/>
+            </g>
+            <g transform="matrix(0.422496,0,0,1,11177.3755,156)">
+                <path d="M20040.261,2330C20040.261,2330 20198.755,2333.832 20200,2449.4C20201.331,2572.964 20036.596,2573.381 20036.596,2573.381L18538.371,2573.381L18538.371,2330L20040.261,2330Z" style="fill:rgb(117,111,89);"/>
+            </g>
+            <g transform="matrix(2.204466,0,0,1.46988,-16627.670219,-989.850624)">
+                <circle cx="16360.5" cy="2447.5" r="41.5" style="fill:rgb(255,175,0);"/>
+            </g>
+            <g transform="matrix(2.204466,0,0,1.46988,-16964.911718,-989.850624)">
+                <circle cx="16360.5" cy="2447.5" r="41.5" style="fill:rgb(255,175,0);"/>
+            </g>
+            <g>
+                <g transform="matrix(0.996667,0.081574,-0.081574,0.996667,1724.544329,-1456.540497)">
+                    <path d="M17880.174,2481.223L18149.467,2214.931" style="fill:none;stroke:rgb(117,111,89);stroke-width:33.22px;"/>
+                </g>
+                <g transform="matrix(1.013565,0.067396,-0.098284,1.010688,1671.107913,-1161.371698)">
+                    <path d="M17944.367,2410.651L18275.179,2117.439" style="fill:none;stroke:rgb(117,111,89);stroke-width:33.23px;"/>
+                </g>
+                <g transform="matrix(0.996667,0.081574,-0.081574,0.996667,1455.251849,-1456.540497)">
+                    <path d="M17880.174,2481.223L18149.467,2214.931" style="fill:none;stroke:rgb(117,111,89);stroke-width:33.22px;"/>
+                </g>
+            </g>
+        </g>
+        <g id="プレス土台" transform="matrix(1.68296,0,0,1.634957,-11457.94874,-348.653063)">
+            <g>
+                <g transform="matrix(0.642339,0,0,1.287126,5989.484952,-1854.40644)">
+                    <rect x="16992" y="2850" width="543" height="182" style="fill:rgb(28,104,160);"/>
+                </g>
+                <g transform="matrix(0.594191,-0,-0,0.611637,16434.108187,1451.698428)">
+                    <use xlink:href="#_Image1" x="766.488" y="675.159" width="637px" height="126px"/>
+                </g>
+                <g transform="matrix(0.811691,0,0,0.224045,3102.406216,1469.53187)">
+                    <path d="M17428.488,1739C17428.488,1739 17451.566,1740.667 17451.303,1799.327C17450.888,1892.052 17377.62,2084.771 17218.508,2080.25C17033.725,2075 16985.313,1908.273 16985.713,1799.8C16985.918,1744.046 17008.528,1739 17008.528,1739C17008.528,1739 17042.994,1946.238 17218.508,1950.313C17374.771,1953.94 17428.488,1739 17428.488,1739Z" style="fill:rgb(117,193,207);"/>
+                </g>
+                <g transform="matrix(1.261233,0,0,1.196298,-4638.038524,-457.52522)">
+                    <path d="M17452.016,1697.907L17452.016,1852.505C17452.016,1852.505 17390.695,1941.426 17218.507,1941.426C17023.326,1941.426 16985,1852.505 16985,1852.505L16985,1702.316C16985,1702.316 17038.4,1795.771 17218.507,1793.738C17399.623,1791.693 17452.016,1697.907 17452.016,1697.907Z" style="fill:rgb(117,193,207);"/>
+                </g>
+                <g transform="matrix(1,0,0,1.1062,-0,-154.170196)">
+                    <path d="M17082.177,1451.731C17351.143,1454.049 17373.016,1564.991 17373.016,1564.991C17373.016,1564.991 17330.624,1671.213 17078.508,1672.236C16816.888,1673.297 16784,1564.991 16784,1564.991C16784,1564.991 16820.012,1449.472 17082.177,1451.731Z" style="fill:rgb(181,218,225);"/>
+                </g>
+                <g transform="matrix(0.594191,-0,-0,0.611637,16434.108187,1451.698428)">
+                    <use xlink:href="#_Image2" x="1037.784" y="464.201" width="94px" height="93px"/>
+                </g>
+                <g transform="matrix(1.275764,0,0,1.302249,-4660.194175,-346.202103)">
+                    <circle cx="17039.758" cy="1614.758" r="21.758" style="fill:rgb(198,243,251);"/>
+                </g>
+                <g transform="matrix(0.594191,-0,-0,0.611637,16434.108187,1451.698428)">
+                    <use xlink:href="#_Image2" x="1456.734" y="371.551" width="94px" height="93px"/>
+                </g>
+                <g transform="matrix(1.275764,0,0,1.302249,-4411.257933,-402.870184)">
+                    <circle cx="17039.758" cy="1614.758" r="21.758" style="fill:rgb(198,243,251);"/>
+                </g>
+                <g transform="matrix(0.594191,-0,-0,0.611637,16434.108187,1451.698428)">
+                    <use xlink:href="#_Image2" x="611.629" y="371.551" width="94px" height="93px"/>
+                </g>
+            </g>
+            <g transform="matrix(1.275764,0,0,1.302249,-4913.411875,-402.870184)">
+                <circle cx="17039.758" cy="1614.758" r="21.758" style="fill:rgb(198,243,251);"/>
+            </g>
+        </g>
+        <g id="ベルトコンベヤb" transform="matrix(0.746718,0,0,1,4509.905665,-96.006161)">
+            <g transform="matrix(0.150627,0,0,0.394214,15808.100678,1913.363389)">
+                <rect x="16200" y="2070" width="4000" height="930" style="fill:rgb(117,193,207);"/>
+            </g>
+            <g transform="matrix(0.486877,0,0,0.290988,9688.039406,1613.012899)">
+                <path d="M21337.865,1997.832C21337.865,1997.832 21433.376,2002.979 21433.374,2154.141C21433.374,2168.691 21431.428,2286.832 21431.428,2286.832C21431.428,2286.832 20345.174,3842.487 20210.27,3836.468C20203.018,3836.144 20370.131,3846.331 20382.933,3390.741C20393.706,3007.394 20187.37,3000 20187.37,3000L16018.345,3367.712C16018.345,3367.712 15988.855,3229.55 16162.119,3000C16209.046,2937.829 17048.264,1997.832 17048.264,1997.832L21337.865,1997.832Z" style="fill:rgb(162,148,98);"/>
+            </g>
+            <g transform="matrix(0.531252,0,0,1,8880.723243,156)">
+                <path d="M20040.261,2330C20040.261,2330 20198.755,2333.832 20200,2449.4C20201.331,2572.964 20036.596,2573.381 20036.596,2573.381L16369.306,2573.381C16369.306,2573.381 16201.25,2563.498 16200,2450.935C16198.605,2325.377 16370.654,2330 16370.654,2330L20040.261,2330Z" style="fill:rgb(117,111,89);"/>
+            </g>
+            <g transform="matrix(2.018465,0,0,1.46988,-15341.033426,-989.850624)">
+                <circle cx="16360.5" cy="2447.5" r="41.5" style="fill:rgb(255,175,0);"/>
+            </g>
+            <g transform="matrix(2.018465,0,0,1.46988,-14960.702486,-989.850624)">
+                <circle cx="16360.5" cy="2447.5" r="41.5" style="fill:rgb(255,175,0);"/>
+            </g>
+            <g transform="matrix(2.018465,0,0,1.46988,-14557.351217,-989.850624)">
+                <circle cx="16360.5" cy="2447.5" r="41.5" style="fill:rgb(255,175,0);"/>
+            </g>
+            <g transform="matrix(2.00233,0,0,1.46988,-13373.207021,-989.850624)">
+                <circle cx="16360.5" cy="2447.5" r="41.5" style="fill:rgb(255,175,0);"/>
+            </g>
+            <g>
+                <g transform="matrix(0.996667,0.081574,-0.081574,0.996667,1724.544329,-1456.540497)">
+                    <path d="M17880.174,2481.223L18149.467,2214.931" style="fill:none;stroke:rgb(117,111,89);stroke-width:32.31px;"/>
+                </g>
+                <g transform="matrix(1.013565,0.067396,-0.098284,1.010688,1699.163617,-1161.38402)">
+                    <path d="M17911.502,2458.356L18244.631,2117.82" style="fill:none;stroke:rgb(117,111,89);stroke-width:32.31px;"/>
+                </g>
+                <g transform="matrix(0.996667,0.081574,-0.081574,0.996667,1455.251849,-1456.540497)">
+                    <path d="M17880.174,2481.223L18149.467,2214.931" style="fill:none;stroke:rgb(117,111,89);stroke-width:32.31px;"/>
+                </g>
+                <g transform="matrix(0.996667,0.081574,-0.081574,0.996667,931.328582,-1456.540497)">
+                    <path d="M17880.174,2481.223L18149.467,2214.931" style="fill:none;stroke:rgb(117,111,89);stroke-width:32.31px;"/>
+                </g>
+                <g transform="matrix(0.996667,0.081574,-0.081574,0.996667,662.036102,-1456.540497)">
+                    <path d="M17880.174,2481.223L18149.467,2214.931" style="fill:none;stroke:rgb(117,111,89);stroke-width:32.31px;"/>
+                </g>
+                <g transform="matrix(0.996667,0.081574,-0.081574,0.996667,402.923497,-1467.967929)">
+                    <path d="M17880.174,2481.223L18149.467,2214.931" style="fill:none;stroke:rgb(117,111,89);stroke-width:32.31px;"/>
+                </g>
+                <g transform="matrix(1,0,0,1,923.964922,-6.244853)">
+                    <path d="M17880.174,2481.223L18149.467,2214.931" style="fill:none;stroke:rgb(117,111,89);stroke-width:33.05px;"/>
+                </g>
+                <g transform="matrix(0.996312,0.085803,-0.085803,0.996312,128.616837,-1544.061105)">
+                    <path d="M17880.174,2481.223L18149.467,2214.931" style="fill:none;stroke:rgb(117,111,89);stroke-width:32.28px;"/>
+                </g>
+            </g>
+        </g>
+        <g id="ネクストステージ" transform="matrix(1.68296,0,0,1.634957,-9885.643364,16.566106)">
+            <g transform="matrix(0.594191,0,0,0.611637,5873.961734,-10.132442)">
+                <path d="M18361.159,3004.319L18361.159,2598.085C18361.159,2598.085 18474.509,2394.008 18856.805,2390.03C19241.244,2386.03 19352.451,2589.461 19352.451,2589.461L19352.451,3004.319L18361.159,3004.319Z" style="fill:rgb(181,221,228);"/>
+            </g>
+            <g transform="matrix(0.962676,0,0,1.064912,634.766919,-85.126528)">
+                <path d="M17082.177,1451.731C17351.143,1454.049 17373.278,1535.985 17373.016,1564.991C17372.78,1591.242 17330.624,1671.213 17078.508,1672.236C16816.888,1673.297 16783.254,1589.576 16784,1564.991C16784.914,1534.882 16820.012,1449.472 17082.177,1451.731Z" style="fill:rgb(181,218,225);stroke:rgb(243,13,31);stroke-width:39.64px;"/>
+            </g>
+            <g transform="matrix(0.594191,0,0,0.611637,5370.355357,438.34857)">
+                <path d="M19556,2085L19556,2271.072L19347.946,2271.072L19350,2041C19350,2041 19394.04,2064.332 19456.592,2073.554C19524.414,2083.552 19556,2085 19556,2085Z" style="fill:white;"/>
+            </g>
+        </g>
+    </g>
+</svg>
+
+                <svg class="img-present" viewBox="0 0 2244 2238" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xml:space="preserve" xmlns:affinity="https://www.affinity.studio/" style="fill-rule:evenodd;clip-rule:evenodd;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:1.5;">
+    <g transform="matrix(1,0,0,1,-13028.07687,-399.535926)">
+        <g id="プレゼント" transform="matrix(2.025702,0,0,2.025702,-14029.547464,-1684.645912)">
+            <g transform="matrix(0.922473,0,0,1,1055.526852,253.238518)">
+                <path d="M13851,920L13851,1058C13851,1058 13732.131,1074.816 13626.129,1085.278C13507.771,1096.958 13438,1082 13438,1082C13438,1082 13381.925,1001.569 13372.068,916C13363.046,837.688 13383.193,789 13383.193,789C13383.193,789 13482.878,826.021 13620.976,854.04C13756.484,881.533 13851,920 13851,920Z" style="fill:rgb(200,16,46);"/>
+                <g transform="matrix(0.535144,-0,-0,0.493656,13335.493768,775.630153)">
+                    <use xlink:href="#_Image1" x="51.917" y="17" width="924px" height="632px"/>
+                </g>
+            </g>
+            <g transform="matrix(-0.922473,0,0,1,26751.926859,253.238518)">
+                <path d="M13851,920L13851,1058C13851,1058 13732.131,1074.816 13626.129,1085.278C13507.771,1096.958 13434,1082 13434,1082C13434,1082 13380.002,1014.134 13372.36,923.778C13367.272,863.605 13388.807,789 13388.807,789C13388.807,789 13482.878,826.021 13620.976,854.04C13756.484,881.533 13851,920 13851,920Z" style="fill:rgb(200,16,46);"/>
+                <g transform="matrix(-0.535144,0,0,0.493656,14520.506232,775.630153)">
+                    <use xlink:href="#_Image2" x="1242.993" y="20" width="911px" height="624px"/>
+                </g>
+            </g>
+            <g transform="matrix(1,0,0,0.819149,0,240.893617)">
+                <rect x="13441" y="1332" width="940" height="940" style="fill:rgb(230,179,12);"/>
+                <g transform="matrix(0.493656,-0,-0,0.602645,13357.156022,961.943572)">
+                    <use xlink:href="#_Image3" x="138.843" y="583.054" width="1966px" height="1622px"/>
+                </g>
+            </g>
+            <g transform="matrix(1.086889,0,0,0.598673,-946.224506,582.161692)">
+                <path d="M14150,1252.5L14132.143,1554L13205.917,1554L13189,1252.5L14150,1252.5Z" style="fill:rgb(230,179,12);"/>
+                <g transform="matrix(0.454192,-0,-0,0.824583,13159.931725,746.16152)">
+                    <use xlink:href="#_Image4" x="34" y="583.054" width="2169px" height="427px"/>
+                </g>
+            </g>
+            <g transform="matrix(0,0.819149,-1,0,15701,-9678.180851)">
+                <path d="M14381,1730L14381,1850L13441,1897L13441,1690L14381,1730Z" style="fill:rgb(200,16,46);"/>
+                <g transform="matrix(0,-0.493656,0.602645,0,13070.943572,2343.843978)">
+                    <use xlink:href="#_Image5" x="877.173" y="583.054" width="476px" height="1621px"/>
+                </g>
+            </g>
+            <g transform="matrix(0.361521,-0.932364,0.932364,0.361521,7840.483555,13756.294237)">
+                <path d="M13637.721,886.159C13780.706,944.001 13880.711,1046.109 13880.711,1046.109L13778.046,1085.917C13778.046,1085.917 13675.489,1080.406 13626.129,1085.278C13507.771,1096.958 13391.529,1089.235 13387,1083C13383.187,1077.751 13450.498,956.815 13450.498,956.815C13450.498,956.815 13376.414,859.69 13377.627,848.495C13378.106,844.085 13507.093,833.315 13637.721,886.159Z" style="fill:rgb(200,16,46);"/>
+                <g transform="matrix(0.178467,0.460267,-0.460267,0.178467,13860.985651,542.322232)">
+                    <use xlink:href="#_Image6" x="211.627" y="319.602" width="767px" height="982px"/>
+                </g>
+            </g>
+            <g transform="matrix(-0.361521,-0.932364,-0.932364,0.361521,19991.108306,13756.294237)">
+                <path d="M13637.721,886.159C13780.706,944.001 13880.711,1046.109 13880.711,1046.109L13778.046,1085.917C13778.046,1085.917 13675.489,1080.406 13626.129,1085.278C13507.771,1096.958 13391.529,1089.235 13387,1083C13383.187,1077.751 13450.498,956.815 13450.498,956.815C13450.498,956.815 13376.414,859.69 13377.627,848.495C13378.106,844.085 13507.093,833.315 13637.721,886.159Z" style="fill:rgb(200,16,46);"/>
+                <g transform="matrix(-0.178467,-0.460267,-0.460267,0.178467,14264.905225,1584.033886)">
+                    <use xlink:href="#_Image7" x="1289.249" y="324.602" width="757px" height="974px"/>
+                </g>
+            </g>
+            <g transform="matrix(1,0,0,1,-25,260.718847)">
+                <path d="M13997.268,917C14010.366,917 14021,927.634 14021,940.732L14036,1046.268C14036,1059.366 13829,1061.366 13829,1048.268L13851,940.732C13851,927.634 13861.634,917 13874.732,917L13997.268,917Z" style="fill:rgb(200,16,46);"/>
+                <g transform="matrix(0.493656,-0,-0,0.493656,13382.156022,768.149824)">
+                    <use xlink:href="#_Image8" x="893.09" y="289.443" width="443px" height="308px"/>
+                </g>
+            </g>
+            <g transform="matrix(0.922473,0,0,1,1071.208889,-8.480328)">
+                <path d="M13603.073,1257.522C13597.779,1257.522 13537.098,1257.522 13537.039,1253.276C13536.645,1225.233 13540.707,1190.287 13540.724,1190.061C13572.514,1194.123 13612.8,1191.045 13644.985,1198.997C13687.097,1209.402 13745.895,1234.343 13746.404,1233.272" style="fill:none;stroke:rgb(58,58,58);stroke-width:5.35px;"/>
+                <g transform="matrix(-1,0,0,1,27869.416908,11.026665)">
+                    <path d="M13603.073,1257.522C13597.779,1257.522 13537.098,1257.522 13537.039,1253.276C13536.645,1225.233 13540.707,1190.287 13540.724,1190.061C13572.514,1194.123 13612.8,1191.045 13644.985,1198.997C13687.097,1209.402 13745.895,1234.343 13746.404,1233.272" style="fill:none;stroke:rgb(58,58,58);stroke-width:5.35px;"/>
+                </g>
+            </g>
+        </g>
+    </g>
+</svg>
+                <div class="new-material"></div>
+
+                <!-- プレス機器と小人のイラスト -->
+                <svg class="img-press" viewBox="0 0 1132 2871" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xml:space="preserve" xmlns:affinity="https://www.affinity.studio/" style="fill-rule:evenodd;clip-rule:evenodd;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:1.5;">
+    <g transform="matrix(1,0,0,1,-16718.579066,1370.666303)">
+        <g id="プレス機1" transform="matrix(1.488968,0,0,1.488968,-8134.055888,-1370.666303)">
+            <g transform="matrix(1.632645,0,0,0.380952,-11040.444767,1121.352203)">
+                <path d="M17428.488,1739C17428.488,1739 17451.566,1740.667 17451.303,1799.327C17450.888,1892.052 17377.62,2121.793 17218.508,2117.272C17033.725,2112.022 16985.313,1908.273 16985.713,1799.8C16985.918,1744.046 17008.528,1739 17008.528,1739C17008.528,1739 17042.994,1983.261 17218.508,1987.335C17374.771,1990.962 17428.488,1739 17428.488,1739Z" style="fill:rgb(255,211,68);"/>
+            </g>
+            <g transform="matrix(1,0,0,1,0,14)">
+                <path d="M17303.015,1229.4L17303.015,1302L16853.998,1302L16853.998,1229.4C16853.998,1229.4 16889.17,1188.162 17078.507,1186.5C17244.219,1185.045 17303.015,1229.4 17303.015,1229.4Z" style="fill:rgb(127,117,86);"/>
+            </g>
+            <g id="柱">
+                <g transform="matrix(1.383648,0,0,1.294192,-6542.436701,-449.084782)">
+                    <rect x="17032" y="347" width="79" height="1179.5" style="fill:rgb(31,138,29);"/>
+                </g>
+                <g transform="matrix(1,0,0,1,-0.008841,619.187202)">
+                    <g transform="matrix(2.78481,0,0,0.082662,-30462.379381,234.066236)">
+                        <path d="M17111,347L17111,1526.5C17111,1526.5 17097.235,1877.326 17071.5,1877.326C17044.688,1877.326 17032,1526.5 17032,1526.5L17032,347C17032,347 17046.483,697.826 17071.5,697.826C17092.567,697.826 17111,347 17111,347Z" style="fill:rgb(31,138,29);"/>
+                    </g>
+                    <g transform="matrix(0.373504,0,0,0.373504,10699.615612,-322.093347)">
+                        <path d="M17224.836,1500C17224.836,1500 17273.397,1507.391 17329.753,1522.452C17376.228,1534.872 17373.016,1571 17373.016,1571C17373.016,1571 17301.508,1650.5 17078.508,1650.5C16855.508,1650.5 16784,1571 16784,1571C16784,1571 16798.114,1540.403 16831.708,1526.5C16881.299,1505.977 16932.18,1500 16932.18,1500L16932.18,1513C16932.18,1513 16906.33,1564.779 17078.507,1571C17245.896,1577.048 17224.836,1512.5 17224.836,1512.5L17224.836,1500Z" style="fill:rgb(15,87,14);"/>
+                    </g>
+                </g>
+                <g>
+                    <g transform="matrix(2.78481,0,0,0.082662,-30462.379381,234.066236)">
+                        <path d="M17111,347L17111,1526.5C17111,1526.5 17097.235,1877.326 17071.5,1877.326C17044.688,1877.326 17032,1526.5 17032,1526.5L17032,347C17032,347 17046.483,697.826 17071.5,697.826C17092.567,697.826 17111,347 17111,347Z" style="fill:rgb(31,138,29);"/>
+                    </g>
+                    <g transform="matrix(0.373504,0,0,0.373504,10699.615612,-322.093347)">
+                        <path d="M17224.836,1500C17224.836,1500 17273.397,1507.391 17329.753,1522.452C17376.228,1534.872 17373.016,1571 17373.016,1571C17373.016,1571 17301.508,1650.5 17078.508,1650.5C16855.508,1650.5 16784,1571 16784,1571C16784,1571 16798.114,1540.403 16831.708,1526.5C16881.299,1505.977 16932.18,1500 16932.18,1500L16932.18,1513C16932.18,1513 16906.33,1564.779 17078.507,1571C17245.896,1577.048 17224.836,1512.5 17224.836,1512.5L17224.836,1500Z" style="fill:rgb(15,87,14);"/>
+                    </g>
+                </g>
+                <g id="ねじ">
+                    <g transform="matrix(1.347561,0,0,1.347561,-5940.538912,-209.695122)">
+                        <circle cx="17082.007" cy="309.5" r="20.5" style="fill:rgb(15,87,14);"/>
+                    </g>
+                    <g transform="matrix(1.347561,0,0,1.347561,-5940.538912,12.304878)">
+                        <circle cx="17082.007" cy="309.5" r="20.5" style="fill:rgb(15,87,14);"/>
+                    </g>
+                    <g transform="matrix(1.347561,0,0,1.347561,-5940.538912,139.304878)">
+                        <circle cx="17082.007" cy="309.5" r="20.5" style="fill:rgb(15,87,14);"/>
+                    </g>
+                    <g transform="matrix(1.347561,0,0,1.347561,-5940.538912,279.304878)">
+                        <circle cx="17082.007" cy="309.5" r="20.5" style="fill:rgb(15,87,14);"/>
+                    </g>
+                    <g transform="matrix(1.347561,0,0,1.347561,-5940.538912,-350.695122)">
+                        <circle cx="17082.007" cy="309.5" r="20.5" style="fill:rgb(15,87,14);"/>
+                    </g>
+                    <g transform="matrix(1.347561,0,0,1.347561,-5940.538912,410.304878)">
+                        <circle cx="17082.007" cy="309.5" r="20.5" style="fill:rgb(15,87,14);"/>
+                    </g>
+                </g>
+            </g>
+            <g id="小人A" transform="matrix(1.712644,0,0,1.712644,-11590.686836,-902.016821)">
+                <g id="右脚">
+                    <g id="脚" transform="matrix(1,0,0,1,33,-10)">
+                        <rect x="16697.161" y="1284.931" width="18" height="66.069" style="fill:rgb(243,13,31);"/>
+                    </g>
+                    <g id="足" transform="matrix(1.294118,0,0,1,-4884.89804,-15)">
+                        <path d="M16716.068,1351C16717.134,1351 16718,1352.12 16718,1353.5L16718,1358.5C16718,1359.88 16717.134,1361 16716.068,1361L16702.932,1361C16701.866,1361 16701,1359.88 16701,1358.5L16701,1353.5C16701,1352.12 16701.866,1351 16702.932,1351L16716.068,1351Z" style="fill:rgb(100,80,42);"/>
+                    </g>
+                </g>
+                <g id="左脚">
+                    <g id="脚1" affinity:id="脚" transform="matrix(1,0,0,1,0,-10)">
+                        <rect x="16697.161" y="1284.931" width="18" height="66.069" style="fill:rgb(243,13,31);"/>
+                    </g>
+                    <g id="足1" affinity:id="足" transform="matrix(1.294118,0,0,1,-4917.89804,-15)">
+                        <path d="M16716.068,1351C16717.134,1351 16718,1352.12 16718,1353.5L16718,1358.5C16718,1359.88 16717.134,1361 16716.068,1361L16702.932,1361C16701.866,1361 16701,1359.88 16701,1358.5L16701,1353.5C16701,1352.12 16701.866,1351 16702.932,1351L16716.068,1351Z" style="fill:rgb(100,80,42);"/>
+                    </g>
+                </g>
+                <g id="胴体">
+                    <g transform="matrix(1.098328,0,0,1,-1640.117819,-32.274205)">
+                        <path d="M16682.325,1281.591L16753.507,1281.591C16753.507,1281.591 16758.615,1318.27 16717.916,1317.181C16677.318,1316.096 16682.325,1281.591 16682.325,1281.591Z" style="fill:rgb(243,13,31);"/>
+                    </g>
+                    <path d="M16755.947,1174.5C16757.677,1187.757 16760.947,1246 16760.947,1246C16760.947,1246 16741.421,1254.208 16722.334,1255C16698.23,1256 16682.325,1246 16682.325,1246C16682.325,1246 16681.749,1186.305 16688.325,1174.5C16690.229,1171.084 16711.881,1170.5 16711.881,1170.5L16733.854,1170.5C16733.854,1170.5 16755.419,1170.456 16755.947,1174.5Z" style="fill:rgb(243,13,31);"/>
+                    <g transform="matrix(1,0,0,0.171676,0,1040.519456)">
+                        <path d="M16760.947,1152.729L16760.947,1216.228C16760.947,1216.228 16742.204,1262.209 16721.116,1263.001C16697.013,1263.906 16682.325,1208.227 16682.325,1208.227L16682.325,1144.728C16682.325,1144.728 16699.532,1185.745 16721.636,1186.502C16744.74,1187.292 16760.947,1152.729 16760.947,1152.729Z"/>
+                    </g>
+                </g>
+                <g id="顔" transform="matrix(1,0,0,1,5,3)">
+                    <g transform="matrix(-0.777529,0.777529,0.777529,0.777529,28846.582968,-12683.41367)">
+                        <path d="M16649,1092C16650.274,1093.086 16647.459,1101.462 16643.992,1105.66C16642.53,1107.43 16641.923,1107.26 16640.503,1107.07C16634.623,1106.281 16623,1092 16623,1092C16623,1092 16645.585,1089.089 16649,1092Z" style="fill:rgb(243,230,205);"/>
+                    </g>
+                    <g transform="matrix(1.06,0,0,1.06,-1163.859217,-45.32)">
+                        <circle cx="16867" cy="1097" r="50" style="fill:rgb(243,230,205);"/>
+                    </g>
+                    <g id="目" transform="matrix(1,0,0,1,0,13)">
+                        <g transform="matrix(1,0,0,1,-343,8.5)">
+                            <ellipse class="eye" cx="17087.507" cy="1100" rx="9" ry="9"><animate attributeName="ry" values="9;9;0.5;9;9" keyTimes="0;0.92;0.96;1;1" dur="3s" repeatCount="indefinite"></animate></ellipse>
+                        </g>
+                        <g transform="matrix(1,0,0,1,-381.345912,8.5)">
+                            <ellipse class="eye" cx="17087.507" cy="1100" rx="9" ry="9"><animate attributeName="ry" values="9;9;0.5;9;9" keyTimes="0;0.92;0.96;1;1" dur="3s" repeatCount="indefinite"></animate></ellipse>
+                        </g>
+                    </g>
+                    <g id="髪" transform="matrix(1,0,0,1.148828,0,-157.976009)">
+                        <path d="M16755.826,1078C16762.544,1082.81 16768.161,1099.5 16768.161,1099.5C16768.161,1099.5 16742.664,1091.675 16740.504,1091.822C16735.138,1092.185 16722.504,1108.5 16722.504,1108.5C16722.504,1108.5 16727.79,1088.122 16718.961,1088.134C16686.74,1088.176 16664,1098.664 16664,1098.664C16664,1098.664 16665.398,1087.019 16672,1081.164C16679.258,1074.727 16688.077,1062.5 16715.161,1061.5C16735.135,1060.762 16747.679,1072.167 16755.826,1078Z" style="fill:rgb(120,60,45);"/>
+                    </g>
+                    <g transform="matrix(0.777529,0.777529,-0.777529,0.777529,4586.311012,-12686.36204)">
+                        <path d="M16649,1092C16650.274,1093.086 16647.459,1101.462 16643.992,1105.66C16642.53,1107.43 16641.923,1107.26 16640.503,1107.07C16634.623,1106.281 16623,1092 16623,1092C16623,1092 16645.585,1089.089 16649,1092Z" style="fill:rgb(243,230,205);"/>
+                    </g>
+                    <g id="口" transform="matrix(1.456813,0,0,1.456813,-7628.934676,-532.106343)">
+                        <path d="M16706,1149.5L16729,1149.5C16729,1149.5 16726.847,1161 16717.5,1161C16708.153,1161 16706,1149.5 16706,1149.5Z" style="fill:white;"/>
+                    </g>
+                </g>
+                <g id="帽子" transform="matrix(1.202899,0,0,1.202899,-3393.305889,-188.057971)">
+                    <g transform="matrix(1,0,0,0.875,0,92.25)">
+                        <path d="M16720.834,1034L16744.507,1090L16697.161,1090L16720.834,1034Z" style="fill:rgb(243,13,31);"/>
+                    </g>
+                    <g transform="matrix(1.088631,0,0,1,-1477.540547,0)">
+                        <path d="M16740.373,1046C16742.654,1046 16744.507,1048.016 16744.507,1050.5C16744.507,1052.984 16742.654,1055 16740.373,1055L16693.134,1055C16690.852,1055 16689,1052.984 16689,1050.5C16689,1048.016 16690.852,1046 16693.134,1046L16740.373,1046Z" style="fill:white;"/>
+                    </g>
+                    <g transform="matrix(1,0,0,1,-2.839217,0)">
+                        <circle cx="16723.5" cy="991.5" r="5.5" style="fill:white;"/>
+                    </g>
+                </g>
+            </g>
+            <g transform="matrix(1,0,0,1,21,64.20157)" id="machinesHandle">
+                <rect x="17221" y="1069" width="14" height="263" style="fill:white;stroke:black;stroke-width:1.54px;"/>
+                <g transform="matrix(1,0,0,1,-21,-2)">
+                    <circle cx="17249" cy="1071" r="28" style="fill:rgb(255,104,0);"/>
+                </g>
+            </g>
+            <g id="右腕" transform="matrix(0.478997,-1.644296,1.644296,0.478997,7139.655449,28107.344598)">
+                <g transform="matrix(1.27216,0,0,1.27216,-4567.659537,-345.778226)">
+                    <circle cx="16777.511" cy="1250.247" r="5.511" style="fill:rgb(243,230,205);"/>
+                </g>
+                <g id="右腕1" affinity:id="右腕" transform="matrix(0.626491,-0.188695,0.288396,0.957511,5918.615144,3098.860528)">
+                    <path d="M16715.161,1291.931C16715.161,1291.931 16711.591,1309.628 16711.591,1318.487C16711.591,1328.332 16715.161,1351 16715.161,1351L16697.161,1351C16697.161,1351 16693.591,1328.276 16693.591,1318.431C16693.591,1309.591 16697.161,1291.931 16697.161,1291.931C16697.161,1291.931 16698.037,1284.931 16706.575,1284.931C16713.729,1284.931 16715.161,1291.931 16715.161,1291.931Z" style="fill:rgb(243,13,31);"/>
+                </g>
+                <g transform="matrix(0.305041,-0.092097,0.156347,0.517848,11510.90927,2236.019302)">
+                    <path d="M16736.867,1046C16741.084,1046 16744.507,1048.016 16744.507,1050.5C16744.507,1052.984 16741.084,1055 16736.867,1055L16696.639,1055C16692.423,1055 16689,1052.984 16689,1050.5C16689,1048.016 16692.423,1046 16696.639,1046L16736.867,1046Z" style="fill:white;"/>
+                </g>
+            </g>
+            <g transform="matrix(1,0,0,1,-94.839217,129.5)">
+                <g transform="matrix(0.44624,-0.468549,0.811584,0.772943,8623.994408,8150.6742)">
+                    <rect x="17092" y="1126" width="21" height="30" style="fill:rgb(116,96,0);"/>
+                </g>
+                <g transform="matrix(0.44624,-0.468549,0.811584,0.772943,8702.660263,8231.923473)">
+                    <rect x="17092" y="1126" width="21" height="30" style="fill:rgb(116,96,0);"/>
+                </g>
+                <g transform="matrix(-0.468549,-0.44624,0.772943,-0.811584,24313.602992,9661.090464)">
+                    <rect x="17092" y="1126" width="21" height="30" style="fill:rgb(116,96,0);"/>
+                </g>
+                <g transform="matrix(-0.468549,-0.44624,0.772943,-0.811584,24391.578099,9578.090464)">
+                    <rect x="17092" y="1126" width="21" height="30" style="fill:rgb(116,96,0);"/>
+                </g>
+                <g transform="matrix(1.432308,-0.037692,0.037692,1.432308,-7104.751795,173.233077)">
+                    <circle cx="16955" cy="1066" r="50" style="fill:none;stroke:rgb(201,167,0);stroke-width:5.86px;"/>
+                </g>
+                <g transform="matrix(1.173913,0,0,1.173913,-2875.630435,-335.195652)">
+                    <circle cx="17118.5" cy="1188.5" r="34.5" style="fill:rgb(117,193,207);"/>
+                </g>
+                <rect x="17221" y="1069" width="14" height="263" style="fill:white;stroke:black;stroke-width:1.54px;"/>
+                <g transform="matrix(1,0,0,1,-21,-2)">
+                    <circle cx="17249" cy="1071" r="28" style="fill:rgb(117,193,207);stroke:white;stroke-width:9.79px;"/>
+                </g>
+            </g>
+            <g id="左腕" transform="matrix(-0.869664,1.475409,1.475409,0.869664,29818.178996,-24628.581726)">
+                <g transform="matrix(1.27216,0,0,1.27216,-4567.659537,-345.778226)">
+                    <circle cx="16777.511" cy="1250.247" r="5.511" style="fill:rgb(243,230,205);"/>
+                </g>
+                <g id="左腕1" affinity:id="左腕" transform="matrix(0.626491,-0.188695,0.288396,0.957511,5918.615144,3098.860528)">
+                    <path d="M16706.575,1284.931C16713.729,1284.931 16734.406,1306.202 16732.816,1319.235C16731.115,1333.172 16715.161,1351 16715.161,1351L16697.161,1351C16697.161,1351 16712.853,1333.535 16714.816,1318.799C16716.48,1306.303 16697.161,1291.931 16697.161,1291.931C16697.161,1291.931 16698.037,1284.931 16706.575,1284.931Z" style="fill:rgb(243,13,31);"/>
+                </g>
+                <g transform="matrix(0.305041,-0.092097,0.156347,0.517848,11510.90927,2236.019302)">
+                    <path d="M16736.867,1046C16741.084,1046 16744.507,1048.016 16744.507,1050.5C16744.507,1052.984 16741.084,1055 16736.867,1055L16696.639,1055C16692.423,1055 16689,1052.984 16689,1050.5C16689,1048.016 16692.423,1046 16696.639,1046L16736.867,1046Z" style="fill:white;"/>
+                </g>
+            </g>
+            <g transform="matrix(0.961457,0,0,1.92517,523.643496,-2104.470789)">
+                <path d="M17452.016,1739L17452.016,1878.988C17452.016,1878.988 17397.205,1910.643 17218.51,1909.115C17054.341,1907.711 16985,1878.988 16985,1878.988L16985,1739C16985,1739 17028.345,1775.261 17218.508,1776.711C17407.615,1778.153 17452.016,1739 17452.016,1739Z" style="fill:rgb(255,211,68);"/>
+            </g>
+            <g id="下部" transform="matrix(1.16405,0,0,1,-2808.977811,-0.671606)">
+                <g transform="matrix(1.261233,0,0,1.452381,-4638.038524,-954.690476)">
+                    <path d="M17452.016,1739L17452.016,1886C17452.016,1886 17390.696,1951.137 17218.508,1951.137C17023.327,1951.137 16985,1886 16985,1886L16985,1739C16985,1739 17038.39,1793.738 17218.507,1793.738C17388.317,1793.738 17452.016,1739 17452.016,1739Z" style="fill:rgb(117,193,207);"/>
+                </g>
+                <g transform="matrix(0.286963,0,0,1.391156,11992.933019,-817.721088)">
+                    <path d="M17446.331,1772.785L17427.623,1925.187C17427.623,1925.187 17336.475,1925.757 17176.209,1917.998C17021.735,1910.521 16964.091,1905.408 16964.091,1905.408L16982.799,1752.658L17446.331,1772.785Z" style="fill:rgb(198,243,251);"/>
+                </g>
+                <path d="M17277.603,1500C17277.603,1500 17303.509,1508.453 17335.27,1527.171C17365.126,1544.767 17373.016,1571 17373.016,1571C17373.016,1571 17301.508,1650.5 17078.508,1650.5C16855.508,1650.5 16784,1571 16784,1571C16784,1571 16800.028,1538.458 16830.23,1519.784C16860.178,1501.267 16891.867,1500 16891.867,1500L16891.867,1513C16891.867,1513 16927.644,1562.17 17078.507,1571C17225.535,1579.606 17277.603,1512.5 17277.603,1512.5L17277.603,1500Z" style="fill:rgb(181,218,225);"/>
+                <g transform="matrix(1.275764,0,0,0.894637,-4660.195707,162.843229)">
+                    <circle cx="17039.758" cy="1614.758" r="21.758" style="fill:rgb(117,193,207);"/>
+                </g>
+                <g transform="matrix(1.275764,0,0,0.894637,-4426.195707,111.162619)">
+                    <circle cx="17039.758" cy="1614.758" r="21.758" style="fill:rgb(117,193,207);"/>
+                </g>
+                <g transform="matrix(1.275764,0,0,0.894637,-4898.195707,111.162619)">
+                    <circle cx="17039.758" cy="1614.758" r="21.758" style="fill:rgb(117,193,207);"/>
+                </g>
+            </g>
+        </g>
+    </g>
+</svg>
+                <!-- 押す係 -->
+                <svg class="img-push" viewBox="0 0 2191 2050" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xml:space="preserve" xmlns:affinity="https://www.affinity.studio/" style="fill-rule:evenodd;clip-rule:evenodd;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:1.5;">
+    <g transform="matrix(1,0,0,1,-18764.770358,0)">
+        <g id="プッシュ機" transform="matrix(1.488968,0,0,1.488968,-6300.47561,-525.843825)">
+            <g id="柱" transform="matrix(-0.661392,-0.750041,0.750041,-0.661392,28419.308787,14213.344158)">
+                <g transform="matrix(1.383648,0,0,1.294192,-6542.436701,-449.084782)">
+                    <rect x="17032" y="347" width="79" height="1179.5" style="fill:rgb(233,187,35);"/>
+                </g>
+                <g transform="matrix(1,0,0,1,-0.008841,619.187202)">
+                    <g transform="matrix(2.78481,0,0,0.082662,-30462.379381,234.066236)">
+                        <path d="M17111,347L17111,1526.5C17111,1526.5 17097.235,1877.326 17071.5,1877.326C17044.688,1877.326 17032,1526.5 17032,1526.5L17032,347C17032,347 17046.483,697.826 17071.5,697.826C17092.567,697.826 17111,347 17111,347Z" style="fill:rgb(233,187,35);"/>
+                    </g>
+                    <g transform="matrix(0.373504,0,0,0.373504,10699.615612,-322.093347)">
+                        <path d="M17224.836,1500C17224.836,1500 17273.397,1507.391 17329.753,1522.452C17376.228,1534.872 17373.016,1571 17373.016,1571C17373.016,1571 17301.508,1650.5 17078.508,1650.5C16855.508,1650.5 16784,1571 16784,1571C16784,1571 16798.114,1540.403 16831.708,1526.5C16881.299,1505.977 16932.18,1500 16932.18,1500L16932.18,1513C16932.18,1513 16906.33,1564.779 17078.507,1571C17245.896,1577.048 17224.836,1512.5 17224.836,1512.5L17224.836,1500Z" style="fill:rgb(168,101,0);"/>
+                    </g>
+                </g>
+                <g>
+                    <g transform="matrix(2.78481,0,0,0.082662,-30462.379381,234.066236)">
+                        <path d="M17111,347L17111,1526.5C17111,1526.5 17097.235,1877.326 17071.5,1877.326C17044.688,1877.326 17032,1526.5 17032,1526.5L17032,347C17032,347 17046.483,697.826 17071.5,697.826C17092.567,697.826 17111,347 17111,347Z" style="fill:rgb(233,187,35);"/>
+                    </g>
+                    <g transform="matrix(0.373504,0,0,0.373504,10699.615612,-322.093347)">
+                        <path d="M17224.836,1500C17224.836,1500 17273.397,1507.391 17329.753,1522.452C17376.228,1534.872 17373.016,1571 17373.016,1571C17373.016,1571 17301.508,1650.5 17078.508,1650.5C16855.508,1650.5 16784,1571 16784,1571C16784,1571 16798.114,1540.403 16831.708,1526.5C16881.299,1505.977 16932.18,1500 16932.18,1500L16932.18,1513C16932.18,1513 16906.33,1564.779 17078.507,1571C17245.896,1577.048 17224.836,1512.5 17224.836,1512.5L17224.836,1500Z" style="fill:rgb(168,101,0);"/>
+                    </g>
+                </g>
+                <g id="ねじ">
+                    <g transform="matrix(1.347561,0,0,1.347561,-5940.538912,-209.695122)">
+                        <circle cx="17082.007" cy="309.5" r="20.5" style="fill:rgb(168,101,0);"/>
+                    </g>
+                    <g transform="matrix(1.347561,0,0,1.347561,-5940.538912,12.304878)">
+                        <circle cx="17082.007" cy="309.5" r="20.5" style="fill:rgb(168,101,0);"/>
+                    </g>
+                    <g transform="matrix(1.347561,0,0,1.347561,-5940.538912,139.304878)">
+                        <circle cx="17082.007" cy="309.5" r="20.5" style="fill:rgb(168,101,0);"/>
+                    </g>
+                    <g transform="matrix(1.347561,0,0,1.347561,-5940.538912,279.304878)">
+                        <circle cx="17082.007" cy="309.5" r="20.5" style="fill:rgb(168,101,0);"/>
+                    </g>
+                    <g transform="matrix(1.347561,0,0,1.347561,-5940.538912,-350.695122)">
+                        <circle cx="17082.007" cy="309.5" r="20.5" style="fill:rgb(168,101,0);"/>
+                    </g>
+                    <g transform="matrix(1.347561,0,0,1.347561,-5940.538912,410.304878)">
+                        <circle cx="17082.007" cy="309.5" r="20.5" style="fill:rgb(168,101,0);"/>
+                    </g>
+                </g>
+            </g>
+            <g transform="matrix(1,0,0,1,0,14)">
+                <path d="M17303.015,1229.4L17303.015,1302L16853.998,1302L16853.998,1229.4C16853.998,1229.4 16889.17,1188.162 17078.507,1186.5C17244.219,1185.045 17303.015,1229.4 17303.015,1229.4Z" style="fill:rgb(127,117,86);"/>
+            </g>
+            <g id="小人B" transform="matrix(-1.712644,0,0,1.712644,45764.893362,-927.537855)">
+                <g id="右脚">
+                    <g id="脚" transform="matrix(1,0,0,1,33,-10)">
+                        <rect x="16697.161" y="1284.931" width="18" height="66.069" style="fill:rgb(9,159,9);"/>
+                    </g>
+                    <g id="足" transform="matrix(1.294118,0,0,1,-4884.89804,-15)">
+                        <path d="M16716.068,1351C16717.134,1351 16718,1352.12 16718,1353.5L16718,1358.5C16718,1359.88 16717.134,1361 16716.068,1361L16702.932,1361C16701.866,1361 16701,1359.88 16701,1358.5L16701,1353.5C16701,1352.12 16701.866,1351 16702.932,1351L16716.068,1351Z" style="fill:rgb(100,80,42);"/>
+                    </g>
+                </g>
+                <g id="左脚">
+                    <g id="脚1" affinity:id="脚" transform="matrix(1,0,0,1,0,-10)">
+                        <rect x="16697.161" y="1284.931" width="18" height="66.069" style="fill:rgb(9,159,9);"/>
+                    </g>
+                    <g id="足1" affinity:id="足" transform="matrix(1.294118,0,0,1,-4917.89804,-15)">
+                        <path d="M16716.068,1351C16717.134,1351 16718,1352.12 16718,1353.5L16718,1358.5C16718,1359.88 16717.134,1361 16716.068,1361L16702.932,1361C16701.866,1361 16701,1359.88 16701,1358.5L16701,1353.5C16701,1352.12 16701.866,1351 16702.932,1351L16716.068,1351Z" style="fill:rgb(100,80,42);"/>
+                    </g>
+                </g>
+                <g id="胴体">
+                    <g transform="matrix(1.098328,0,0,1,-1640.117819,-32.274205)">
+                        <path d="M16682.325,1281.591L16753.507,1281.591C16753.507,1281.591 16758.615,1318.27 16717.916,1317.181C16677.318,1316.096 16682.325,1281.591 16682.325,1281.591Z" style="fill:rgb(9,159,9);"/>
+                    </g>
+                    <path d="M16755.947,1174.5C16757.677,1187.757 16760.947,1246 16760.947,1246C16760.947,1246 16741.421,1254.208 16722.334,1255C16698.23,1256 16682.325,1246 16682.325,1246C16682.325,1246 16681.749,1186.305 16688.325,1174.5C16690.229,1171.084 16711.881,1170.5 16711.881,1170.5L16733.854,1170.5C16733.854,1170.5 16755.419,1170.456 16755.947,1174.5Z" style="fill:rgb(9,159,9);"/>
+                    <g transform="matrix(1,0,0,0.171676,0,1040.519456)">
+                        <path d="M16760.947,1152.729L16760.947,1216.228C16760.947,1216.228 16742.204,1262.209 16721.116,1263.001C16697.013,1263.906 16682.325,1208.227 16682.325,1208.227L16682.325,1144.728C16682.325,1144.728 16699.532,1185.745 16721.636,1186.502C16744.74,1187.292 16760.947,1152.729 16760.947,1152.729Z"/>
+                    </g>
+                </g>
+                <g id="顔" transform="matrix(1,0,0,1,5,3)">
+                    <g transform="matrix(-0.777529,0.777529,0.777529,0.777529,28846.582968,-12683.41367)">
+                        <path d="M16649,1092C16650.274,1093.086 16647.459,1101.462 16643.992,1105.66C16642.53,1107.43 16641.923,1107.26 16640.503,1107.07C16634.623,1106.281 16623,1092 16623,1092C16623,1092 16645.585,1089.089 16649,1092Z" style="fill:rgb(243,230,205);"/>
+                    </g>
+                    <g transform="matrix(1.06,0,0,1.06,-1163.859217,-45.32)">
+                        <circle cx="16867" cy="1097" r="50" style="fill:rgb(243,230,205);"/>
+                    </g>
+                    <g id="目" transform="matrix(1,0,0,1,0,13)">
+                        <g transform="matrix(1,0,0,1,-343,8.5)">
+                            <ellipse class="eye" cx="17087.507" cy="1100" rx="9" ry="9"><animate attributeName="ry" values="9;9;0.5;9;9" keyTimes="0;0.92;0.96;1;1" dur="4s" repeatCount="indefinite"></animate></ellipse>
+                        </g>
+                        <g transform="matrix(1,0,0,1,-381.345912,8.5)">
+                            <ellipse class="eye" cx="17087.507" cy="1100" rx="9" ry="9"><animate attributeName="ry" values="9;9;0.5;9;9" keyTimes="0;0.92;0.96;1;1" dur="4s" repeatCount="indefinite"></animate></ellipse>
+                        </g>
+                    </g>
+                    <g id="髪" transform="matrix(1,0,0,1.148828,0,-157.976009)">
+                        <path d="M16755.826,1078C16762.544,1082.81 16768.161,1099.5 16768.161,1099.5C16768.161,1099.5 16742.664,1091.675 16740.504,1091.822C16735.138,1092.185 16722.504,1108.5 16722.504,1108.5C16722.504,1108.5 16727.79,1088.122 16718.961,1088.134C16686.74,1088.176 16664,1098.664 16664,1098.664C16664,1098.664 16665.398,1087.019 16672,1081.164C16679.258,1074.727 16688.077,1062.5 16715.161,1061.5C16735.135,1060.762 16747.679,1072.167 16755.826,1078Z" style="fill:rgb(120,60,45);"/>
+                    </g>
+                    <g transform="matrix(0.777529,0.777529,-0.777529,0.777529,4586.311012,-12686.36204)">
+                        <path d="M16649,1092C16650.274,1093.086 16647.459,1101.462 16643.992,1105.66C16642.53,1107.43 16641.923,1107.26 16640.503,1107.07C16634.623,1106.281 16623,1092 16623,1092C16623,1092 16645.585,1089.089 16649,1092Z" style="fill:rgb(243,230,205);"/>
+                    </g>
+                    <g id="口" transform="matrix(1.456813,0,0,1.456813,-7628.934676,-532.106343)">
+                        <path d="M16706,1149.5L16729,1149.5C16729,1149.5 16726.847,1161 16717.5,1161C16708.153,1161 16706,1149.5 16706,1149.5Z" style="fill:white;"/>
+                    </g>
+                </g>
+                <g id="帽子" transform="matrix(1.202899,0,0,1.202899,-3393.305889,-188.057971)">
+                    <g transform="matrix(1,0,0,0.875,0,92.25)">
+                        <path d="M16720.834,1034L16744.507,1090L16697.161,1090L16720.834,1034Z" style="fill:rgb(9,159,9);"/>
+                    </g>
+                    <g transform="matrix(1.088631,0,0,1,-1477.540547,0)">
+                        <path d="M16740.373,1046C16742.654,1046 16744.507,1048.016 16744.507,1050.5C16744.507,1052.984 16742.654,1055 16740.373,1055L16693.134,1055C16690.852,1055 16689,1052.984 16689,1050.5C16689,1048.016 16690.852,1046 16693.134,1046L16740.373,1046Z" style="fill:white;"/>
+                    </g>
+                    <g transform="matrix(1,0,0,1,-2.839217,0)">
+                        <circle cx="16723.5" cy="991.5" r="5.5" style="fill:white;"/>
+                    </g>
+                </g>
+            </g>
+            <g id="machinesHandle2" transform="matrix(0.944823,0.327582,-0.327582,0.944823,1220.356717,-5455.599428)">
+                <rect x="17221" y="1069" width="14" height="263" style="fill:white;stroke:black;stroke-width:1.54px;"/>
+                <g transform="matrix(1,0,0,1,-21,-2)">
+                    <circle cx="17249" cy="1071" r="28" style="fill:rgb(255,205,0);"/>
+                </g>
+                <animateTransform attributeName="transform" type="rotate" additive="sum" values="0 17228 1332; -7 17228 1332; 0 17228 1332" keyTimes="0; 0.55; 1" begin="indefinite" dur="1.7s" fill="freeze" />
+            </g>
+            <g transform="matrix(0.964523,-0.263999,0.263999,0.964523,163.546915,4736.288818)">
+                <rect x="17221" y="1069" width="14" height="263" style="fill:rgb(175,175,175);stroke:black;stroke-width:1.54px;"/>
+                <g transform="matrix(1,0,0,1,-21,-2)">
+                    <circle cx="17249" cy="1071" r="28" style="fill:rgb(53,128,187);"/>
+                </g>
+            </g>
+            <g id="右腕" transform="matrix(-1.568328,-0.68811,-0.68811,1.568328,44317.558429,10770.759724)">
+                <g transform="matrix(1.27216,0,0,1.27216,-4567.659537,-345.778226)">
+                    <circle cx="16777.511" cy="1250.247" r="5.511" style="fill:rgb(243,230,205);"/>
+                </g>
+                <g id="右腕1" affinity:id="右腕" transform="matrix(0.626491,-0.188695,0.288396,0.957511,5918.615144,3098.860528)">
+                    <path d="M16735.684,1303.38C16735.684,1303.38 16703.53,1312.693 16703.53,1321.552C16703.53,1331.397 16715.161,1351 16715.161,1351L16697.161,1351C16697.161,1351 16685.53,1331.341 16685.53,1321.496C16685.53,1312.655 16716.28,1295.108 16724.818,1295.108C16731.972,1295.108 16735.684,1303.38 16735.684,1303.38Z" style="fill:rgb(9,159,9);"/>
+                </g>
+                <g transform="matrix(0.305041,-0.092097,0.156347,0.517848,11510.90927,2236.019302)">
+                    <path d="M16736.867,1046C16741.084,1046 16744.507,1048.016 16744.507,1050.5C16744.507,1052.984 16741.084,1055 16736.867,1055L16696.639,1055C16692.423,1055 16689,1052.984 16689,1050.5C16689,1048.016 16692.423,1046 16696.639,1046L16736.867,1046Z" style="fill:white;"/>
+                </g>
+            </g>
+            <g id="左腕" transform="matrix(-1.712298,0.034397,0.034397,1.712298,45728.734199,-1511.487288)">
+                <g transform="matrix(1.27216,0,0,1.27216,-4569.95643,-347.29703)">
+                    <circle cx="16777.511" cy="1250.247" r="5.511" style="fill:rgb(243,230,205);"/>
+                </g>
+                <g id="左腕1" affinity:id="左腕" transform="matrix(0.626491,-0.188695,0.288396,0.957511,5918.615144,3098.860528)">
+                    <path d="M16706.575,1284.931C16713.729,1284.931 16734.406,1306.202 16732.816,1319.235C16731.115,1333.172 16715.161,1351 16715.161,1351L16702.963,1344.699C16702.963,1344.699 16712.853,1333.535 16714.816,1318.799C16716.48,1306.303 16697.161,1291.931 16697.161,1291.931C16697.161,1291.931 16698.037,1284.931 16706.575,1284.931Z" style="fill:rgb(9,159,9);"/>
+                </g>
+                <g transform="matrix(0.3003,0.106545,-0.180874,0.509799,11944.999859,-1078.138101)">
+                    <path d="M16736.867,1046C16741.084,1046 16744.507,1048.016 16744.507,1050.5C16744.507,1052.984 16741.084,1055 16736.867,1055L16696.639,1055C16692.423,1055 16689,1052.984 16689,1050.5C16689,1048.016 16692.423,1046 16696.639,1046L16736.867,1046Z" style="fill:white;"/>
+                </g>
+            </g>
+            <g transform="matrix(0.961457,0,0,1.92517,523.643496,-2104.470789)">
+                <path d="M17452.016,1739L17452.016,1878.988C17452.016,1878.988 17397.205,1910.643 17218.51,1909.115C17054.341,1907.711 16985,1878.988 16985,1878.988L16985,1739C16985,1739 17028.345,1775.261 17218.508,1776.711C17407.615,1778.153 17452.016,1739 17452.016,1739Z" style="fill:rgb(255,211,68);"/>
+            </g>
+            <g transform="matrix(1.184834,0,0,1,-3135.209856,-52.026295)">
+                <g transform="matrix(0.568674,0,0,0.622378,6168.043281,606.872694)">
+                    <rect x="18791" y="1500" width="659" height="382" style="fill:rgb(124,164,172);"/>
+                </g>
+                <g transform="matrix(0.568674,0,0,0.622378,6168.043281,369.124113)">
+                    <path d="M19511.412,1811.859L19450,1882L18791,1882L18852.412,1811.859L19511.412,1811.859Z" style="fill:rgb(176,218,226);"/>
+                </g>
+                <g transform="matrix(-0,0.568674,-0.622378,-0,18400.071014,-9278.753617)">
+                    <path d="M19374.416,1825.887L19450,1882L19025.297,1882L18948.532,1825.887L19374.416,1825.887Z" style="fill:rgb(102,144,152);"/>
+                </g>
+            </g>
+        </g>
+    </g>
+</svg>
+
+            </div>
+            <div class="bingo-info wood-background">
+                <h2>記録</h2>
+                <!-- 記録係 -->
+                <svg class="img-check" viewBox="0 0 288 844" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xml:space="preserve" xmlns:affinity="https://www.affinity.studio/" style="fill-rule:evenodd;clip-rule:evenodd;stroke-linejoin:round;stroke-miterlimit:2;">
+    <g transform="matrix(1,0,0,1,-15608.462285,-956.329445)">
+        <g id="小人" transform="matrix(-2.425287,0,0,2.425287,56307.287206,-1464.107337)">
+            <g id="右脚">
+                <g id="脚" transform="matrix(1,0,0,1,33,-10)">
+                    <rect x="16697.161" y="1284.931" width="18" height="66.069" style="fill:rgb(173,28,221);"/>
+                </g>
+                <g id="足" transform="matrix(1.294118,0,0,1,-4884.89804,-15)">
+                    <path d="M16716.068,1351C16717.134,1351 16718,1352.12 16718,1353.5L16718,1358.5C16718,1359.88 16717.134,1361 16716.068,1361L16702.932,1361C16701.866,1361 16701,1359.88 16701,1358.5L16701,1353.5C16701,1352.12 16701.866,1351 16702.932,1351L16716.068,1351Z" style="fill:rgb(173,28,221);"/>
+                </g>
+            </g>
+            <g id="左脚">
+                <g id="脚1" affinity:id="脚" transform="matrix(1,0,0,1,0,-10)">
+                    <rect x="16697.161" y="1284.931" width="18" height="66.069" style="fill:rgb(173,28,221);"/>
+                </g>
+                <g id="足1" affinity:id="足" transform="matrix(1.294118,0,0,1,-4917.89804,-15)">
+                    <path d="M16716.068,1351C16717.134,1351 16718,1352.12 16718,1353.5L16718,1358.5C16718,1359.88 16717.134,1361 16716.068,1361L16702.932,1361C16701.866,1361 16701,1359.88 16701,1358.5L16701,1353.5C16701,1352.12 16701.866,1351 16702.932,1351L16716.068,1351Z" style="fill:rgb(173,28,221);"/>
+                </g>
+            </g>
+            <g id="胴体">
+                <g transform="matrix(1.098328,0,0,1,-1640.117819,-32.274205)">
+                    <path d="M16682.325,1281.591L16753.507,1281.591C16753.507,1281.591 16758.615,1318.27 16717.916,1317.181C16677.318,1316.096 16682.325,1281.591 16682.325,1281.591Z" style="fill:rgb(173,28,221);"/>
+                </g>
+                <path d="M16755.947,1174.5C16757.677,1187.757 16760.947,1246 16760.947,1246C16760.947,1246 16741.421,1254.208 16722.334,1255C16698.23,1256 16682.325,1246 16682.325,1246C16682.325,1246 16681.749,1186.305 16688.325,1174.5C16690.229,1171.084 16711.881,1170.5 16711.881,1170.5L16733.854,1170.5C16733.854,1170.5 16755.419,1170.456 16755.947,1174.5Z" style="fill:rgb(173,28,221);"/>
+                <g transform="matrix(1,0,0,0.171676,0,1040.519456)">
+                    <path d="M16760.947,1152.729L16760.947,1216.228C16760.947,1216.228 16742.204,1262.209 16721.116,1263.001C16697.013,1263.906 16682.325,1208.227 16682.325,1208.227L16682.325,1144.728C16682.325,1144.728 16699.532,1185.745 16721.636,1186.502C16744.74,1187.292 16760.947,1152.729 16760.947,1152.729Z"/>
+                </g>
+            </g>
+            <g transform="matrix(-0.388572,-0.137918,-0.137918,0.388572,23050.149325,2821.4321)">
+                <rect x="15783" y="1481.043" id="鉛筆" width="30" height="9.142" style="fill:rgb(118,226,128);"/>
+            </g>
+            <g id="右腕">
+                <g id="右腕1" affinity:id="右腕" transform="matrix(0.626491,-0.188695,0.288396,0.957511,5918.615144,3098.860528)">
+                    <path d="M16715.161,1291.931L16730.246,1321.355L16699.83,1336.783L16692.77,1327.808L16713.22,1316.672L16697.161,1291.931C16697.161,1291.931 16698.037,1284.931 16706.575,1284.931C16713.729,1284.931 16715.161,1291.931 16715.161,1291.931Z" style="fill:rgb(173,28,221);"/>
+                </g>
+                <g transform="matrix(-0.580305,0,-0,0.540398,25867.777742,439.822047)">
+                    <path d="M15776.553,1399.653L15777.974,1508.608L15698.395,1502.459L15680.632,1393.549L15776.553,1399.653Z" style="fill:rgb(174,112,0);"/>
+                </g>
+                <g transform="matrix(0.957193,0.837957,-0.837957,0.957193,1746.979884,-14027.014345)">
+                    <circle cx="16777.511" cy="1250.247" r="5.511" style="fill:rgb(243,230,205);"/>
+                </g>
+                <g transform="matrix(0.227738,0.222863,-0.378339,0.386615,13352.275034,-2906.813615)">
+                    <path d="M16736.867,1046C16741.084,1046 16744.507,1048.016 16744.507,1050.5C16744.507,1052.984 16741.084,1055 16736.867,1055L16696.639,1055C16692.423,1055 16689,1052.984 16689,1050.5C16689,1048.016 16692.423,1046 16696.639,1046L16736.867,1046Z" style="fill:white;"/>
+                </g>
+            </g>
+            <g id="左腕" transform="matrix(-0.982049,0.188628,0.188628,0.982049,32916.946293,-3142.074429)">
+                <g id="左腕1" affinity:id="左腕" transform="matrix(0.626491,-0.188695,0.288396,0.957511,5918.615144,3098.860528)">
+                    <path d="M16715.161,1291.931L16733.401,1322.823L16689.017,1327.964L16683.231,1318.805L16714.373,1316.957L16697.161,1291.931C16697.161,1291.931 16698.037,1284.931 16706.575,1284.931C16713.729,1284.931 16715.161,1291.931 16715.161,1291.931Z" style="fill:rgb(173,28,221);"/>
+                </g>
+                <g transform="matrix(0.477981,1.17895,-1.17895,0.477981,10204.879046,-19156.29601)">
+                    <circle cx="16777.511" cy="1250.247" r="5.511" style="fill:rgb(243,230,205);"/>
+                </g>
+                <g transform="matrix(0.199961,0.248088,-0.421162,0.33946,13853.35174,-3285.735202)">
+                    <path d="M16736.867,1046C16741.084,1046 16744.507,1048.016 16744.507,1050.5C16744.507,1052.984 16741.084,1055 16736.867,1055L16696.639,1055C16692.423,1055 16689,1052.984 16689,1050.5C16689,1048.016 16692.423,1046 16696.639,1046L16736.867,1046Z" style="fill:white;"/>
+                </g>
+            </g>
+            <g id="顔" transform="matrix(1,0,0,1,5,3)">
+                <g transform="matrix(-0.777529,0.777529,0.777529,0.777529,28846.582968,-12683.41367)">
+                    <path d="M16649,1092C16650.274,1093.086 16647.459,1101.462 16643.992,1105.66C16642.53,1107.43 16641.923,1107.26 16640.503,1107.07C16634.623,1106.281 16623,1092 16623,1092C16623,1092 16645.585,1089.089 16649,1092Z" style="fill:rgb(243,230,205);"/>
+                </g>
+                <g transform="matrix(1.06,0,0,1.06,-1163.859217,-45.32)">
+                    <circle cx="16867" cy="1097" r="50" style="fill:rgb(243,230,205);"/>
+                </g>
+                <g id="目" transform="matrix(1,0,0,1,0,13)">
+                    <g transform="matrix(1,0,0,1,-343,8.5)">
+                        <ellipse class="eye" cx="17087.507" cy="1100" rx="9" ry="9"><animate attributeName="ry" values="9;9;0.5;9;9" keyTimes="0;0.92;0.96;1;1" dur="6s" repeatCount="indefinite"></animate></ellipse>
+                    </g>
+                    <g transform="matrix(1,0,0,1,-381.345912,8.5)">
+                        <ellipse class="eye" cx="17087.507" cy="1100" rx="9" ry="9"><animate attributeName="ry" values="9;9;0.5;9;9" keyTimes="0;0.92;0.96;1;1" dur="6s" repeatCount="indefinite"></animate></ellipse>
+                    </g>
+                </g>
+                <g transform="matrix(0.777529,0.777529,-0.777529,0.777529,4586.311012,-12686.36204)">
+                    <path d="M16649,1092C16650.274,1093.086 16647.459,1101.462 16643.992,1105.66C16642.53,1107.43 16641.923,1107.26 16640.503,1107.07C16634.623,1106.281 16623,1092 16623,1092C16623,1092 16645.585,1089.089 16649,1092Z" style="fill:rgb(243,230,205);"/>
+                </g>
+                <g id="髪" transform="matrix(1,0,0,1.148828,0,-157.976009)">
+                    <path d="M16755.826,1078C16762.544,1082.81 16768.161,1099.5 16768.161,1099.5C16768.161,1099.5 16742.664,1091.675 16740.504,1091.822C16735.138,1092.185 16715.161,1083.88 16715.161,1083.88L16691.632,1107.901L16682.325,1086.744L16664.412,1103.33C16664.412,1103.33 16665.398,1087.019 16672,1081.164C16679.258,1074.727 16688.077,1062.5 16715.161,1061.5C16735.135,1060.762 16747.679,1072.167 16755.826,1078Z" style="fill:rgb(245,190,36);"/>
+                </g>
+                <g id="口" transform="matrix(1.456813,0,0,1.456813,-7628.934676,-532.106343)">
+                    <path d="M16706,1149.5L16729,1149.5C16729,1149.5 16726.847,1161 16717.5,1161C16708.153,1161 16706,1149.5 16706,1149.5Z" style="fill:white;"/>
+                </g>
+            </g>
+            <g id="帽子" transform="matrix(1.202899,0,0,1.202899,-3393.305889,-188.057971)">
+                <g transform="matrix(1,0,0,0.875,0,92.25)">
+                    <path d="M16720.834,1034L16744.507,1090L16697.161,1090L16720.834,1034Z" style="fill:rgb(173,28,221);"/>
+                </g>
+                <g transform="matrix(1.088631,0,0,1,-1477.540547,0)">
+                    <path d="M16740.373,1046C16742.654,1046 16744.507,1048.016 16744.507,1050.5C16744.507,1052.984 16742.654,1055 16740.373,1055L16693.134,1055C16690.852,1055 16689,1052.984 16689,1050.5C16689,1048.016 16690.852,1046 16693.134,1046L16740.373,1046Z" style="fill:white;"/>
+                </g>
+                <g transform="matrix(1,0,0,1,-2.839217,0)">
+                    <circle cx="16723.5" cy="991.5" r="5.5" style="fill:white;"/>
+                </g>
+            </g>
+        </g>
+    </g>
+</svg>
+                <div class="now-number paper"><small>シリアルナンバー</small><div class="number"></div></div>
+                <div class="history"></div>
+                <button class="bingoBtn" onclick="bingoStart();">製造</button>
+            </div>
+            <script>
+                function ruleColse() {
+                    document.querySelector('.rule').style.display = 'none';
+                }
+
+                // -- ビンゴの配列をあらかじめ作成 --
+                const numbers = Array.from({length: 75 }, (_, i) => i + 1);
+                
+                for (let i = numbers.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [numbers[i], numbers[j]] = [numbers[j], numbers[i]];
+                }
+                let deck = numbers;
+
+                function drawNumber() {
+                    if(deck.length === 0) {
+                        return null;
+                    }
+                    return deck.pop();
+                }
+                
+
+
+                const charactor_press = document.querySelector('.img-press');
+                const charactor_push = document.querySelector('.img-push');
+                const charactor_press_handle = document.querySelector('.img-press #machinesHandle');
+                const charactor_push_handle = document.querySelector('.img-push #machinesHandle2');
+                const newNuberArea = document.querySelector('.now-number .number');
+                const NumbersHistory = document.querySelector('.history');
+                const present_html = document.querySelector('.img-present');
+                const charactor_push_eyes = document.querySelector('.img-push #目');
+                const charactor_press_eyes = document.querySelector('.img-press #目');
+                const newMaterial_html = document.querySelector('.new-material');
+
+                function bingoStart() {
+                    // 抽選
+                    const newNumber = drawNumber();
+                    newNuberArea.innerHTML = `<p>${newNumber}</p>`;
+                    NumbersHistory.insertAdjacentHTML('afterbegin',`<p>${newNumber}</p>`);
+                    
+
+                    // -- アニメーション --
+
+                    // プレゼント
+                    const present_anime = present_html.animate(
+                        [
+                            { translate: "0% 0%", opacity: "0", rotate: "0deg", offset: 0 },
+                            { translate: "0% 0%", opacity: "0", rotate: "0deg", offset: 0.39 },
+                            { translate: "0% 0%", opacity: "1", rotate: "0deg", offset: 0.4 },
+                            { translate: "450px 0%", opacity: "1", rotate: "0deg", offset: 0.89 },
+                            { translate: "450px 80px", opacity: "1", rotate: "10deg", offset: 0.95 },
+                            { translate: "450px 520px", opacity: "0.5", rotate: "270deg", offset: 1 },
+                        ],
+                        {
+                            duration: 2200,
+                            easing: "ease",
+                            fill: "forwards",
+                        }
+                    );
+
+                    // プレス係
+                    const pless_anime = charactor_press.animate(
+                        [
+                            { transform: "scale(1.2)", top: "-250px", offset: 0 },
+                            { transform: "scale(1.3)", top: "-125px", offset: 0.55 },
+                            { transform: "scale(1.2)", top: "-250px", offset: 0.9 },
+                            { transform: "scale(1.2)", top: "-250px", offset: 1 },
+                        ],
+                        {
+                            duration: 1500,
+                            easing: "ease-out",
+                            fill: "forwards",
+                        }
+                    );
+                    const pless_handle_anime = charactor_press_handle.animate(
+                        [
+                            { rotate: "0deg" },
+                            { rotate: "-10deg"},
+                            { rotate: "0deg" },
+                        ],
+                        {
+                            duration: 1500,
+                            easing: "ease-out",
+                            fill: "forwards",
+                        }
+                    );
+                    const pless_eye_anime = charactor_press_eyes.animate(
+                        [
+                            { translate: "0 0", offset: 0 },
+                            { translate: "0 10px", offset: 0.2 },
+                            { translate: "0 10px", offset: 0.8 },
+                            { translate: "0 0", offset: 1 },
+                        ],
+                        {
+                            duration: 1500,
+                            easing: "ease-out",
+                            fill: "forwards",
+                        }
+                    );
+                    // 押す係
+                    const push_anime = charactor_push.animate(
+                        [
+                            { transform: "scale(1.0)", top: "0px", offset: 0 },
+                            { transform: "scale(1.3)", top: "120px", offset: 0.55 },
+                            { transform: "scale(1.0)", top: "0px", offset: 1 },
+                        ],
+                        {
+                            duration: 2000,
+                            delay: 1000,
+                            easing: "ease-out",
+                            fill: "forwards",
+                        }
+                    );
+                    const push_eye_anime = charactor_push_eyes.animate(
+                        [
+                            { translate: "0 0", offset: 0 },
+                            { translate: "0 8px", offset: 0.2 },
+                            { translate: "0 8px", offset: 0.8 },
+                            { translate: "0 0", offset: 1 },
+                        ],
+                        {
+                            duration: 2000,
+                            delay: 1000,
+                            easing: "ease-out",
+                            fill: "forwards",
+                        }
+                    );
+                    const push_handle_anim = document.querySelector('.img-push #machinesHandle2 animateTransform');
+
+                    // bingoStart() 内の delay: 1000 に合わせて 1秒後に開始する場合
+                    setTimeout(() => {
+                        if (push_handle_anim) {
+                            push_handle_anim.beginElement();
+                        }
+                    }, 1000);
+                    
+                    // 新しい原材料
+                    const material_anime = newMaterial_html.animate(
+                        [
+                            { translate: "0 0", opacity: "1", rotate: "0deg", offset: 0 },
+                            { translate: "0 0", opacity: "1", rotate: "0deg", offset: 0.25 },
+                            { translate: "0 0", opacity: "0", rotate: "0deg", offset: 0.3 },
+                            { translate: "-500px 0", opacity: "0", rotate: "20deg", offset: 0.5 },
+                            { translate: "-500px 0", opacity: "1", rotate: "20deg", offset: 0.51 },
+                            { translate: "0 0", opacity: "1", rotate: "0deg", offset: 1 },
+                        ],
+                        {
+                            duration: 3000,
+                            easing: "ease",
+                            fill: "forwards",
+                        }
+                    );
+                    setTimeout(() => {
+                        newMaterial_change();
+                    }, 1000);
+                }
+
+                // New Material
+                const materialArray = ["🧸", "🎀", "👕", "💻", "📱", "👚", "👠", "👟", "🕶️", "🌂", "👜", "🙈🙉🙊", "🎂", "🍪", "🍭", "🎮", "🎮", "🃏", "🪀", "🪭", "💐", "📗", "📙", "🔬", "✏️", "🐹", "🐶", "🐱", "🐰", "🐠", "🦜", "🌏", "🍇", "🍍", "🍩", "☕️", "⚽️", "🏀", "⚾️", "🏐", "🏸", "🎾", "🎧", "🎷", "🎻", "🎺", "🧩", "🚲", "🛸", "🗺️", "🗿", "🏰", "⌚️", "📷", "💎", "🪑", "🪄", "🧮", "🎨", "🎹", "🎸", "🚀", "😁", ]
+                function newMaterial_change() {
+                    const pickUp = materialArray[Math.floor(Math.random() * materialArray.length)];
+                    newMaterial_html.innerHTML = pickUp;
+                }
+                newMaterial_change();
+            </script>
+        </body>
+</html>
