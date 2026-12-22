@@ -7,6 +7,7 @@
         <link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@400;700&display=swap" rel="stylesheet">
         <script src="https://unpkg.com/@lottiefiles/dotlottie-wc@latest/dist/dotlottie-wc.js" type="module"></script>
         <style>
+            @import url('https://fonts.googleapis.com/css2?family=Klee+One&display=swap');
             :root{ color-scheme: light dark; }
             body{ font-family: "Klee One", sans-serif; background: #006633; margin: 0; width: 100vw; user-select: none; }
             *, *::before, *::after{ box-sizing: border-box; font-family: "Klee One", sans-serif; }
@@ -42,13 +43,14 @@
             .bingo-info .now-number p{ font-size: 300px; font-family: 'Klee One', sans-serif; color: #004724; margin: 0; line-height: 1; transition: all 0.2s ease; font-weight: 600; }
             .bingo-info .now-number small{ font-size: 22px; color: #004724; margin: 0; }
             .bingo-info .history{ width: 100%; height: max-content; overflow-y: scroll; padding: 20px 10px; display: flex; flex-direction: row; align-items: center; justify-content: center; flex-wrap: wrap; z-index: 8; }
-            .bingo-info .history p{ margin: 8px; background: radial-gradient(circle at 30% 20%, #139e59, #004724); box-shadow: 3px 3px 30px 1px #004724; color: #fff; width: 80px; height: 80px; border-radius: 50%; display: flex; justify-content: center; align-items: center; transition: all 0.2s ease; }
+            .bingo-info .history p{ margin: 8px; background: radial-gradient(circle at 30% 20%, #139e59, #004724); box-shadow: 3px 3px 30px 1px #004724; color: #fff; width: 110px; height: 110px; font-size: 48px; border-radius: 50%; display: flex; justify-content: center; align-items: center; transition: all 0.2s ease; }
             .bingo-info .history p:hover{ scale: 1.1; }
             .bingo-info .history p:active{ rotate: 30deg; }
 
             .rule{ position: absolute; top: 0px; left: 0px; width: 100%; height: 100%; z-index: 20; margin: 0; color: #fff; display: flex; flex-direction: column; align-items: center; }
+            .rule h1{ font-size: 40px; font-family: "Klee One", sans-serif; }
             .rule ol{ list-style: none; counter-reset: step; padding-left: 0; width: 85%; rotate: -3deg; }
-            .rule ol li{ counter-increment: step; position: relative; padding-left: 42px; rotate: 1deg; display: flex; flex-direction: row; align-items: center; height: max-content; width: 100%; }
+            .rule ol li{ counter-increment: step; position: relative; padding-left: 42px; rotate: 1deg; font-size: 48px; line-height: 2; font-weight: 500; display: flex; flex-direction: row; align-items: center; height: max-content; width: 100%; }
             .rule ol li::before { content: counter(step); width: 42px; height: 42px; border-radius: 50%; background: #006633; color: #fff; font-size: 20px; display: flex; justify-content: center; align-items: center; font-weight: bold; margin: 5px; margin-right: 20px; }
 
             .title{ display: flex; position: fixed; top: 20px; left: 50%; transform: translateX(-50%); font-size: 80px; margin: 0; text-shadow: 0 0 30px #ffffffaa; }
@@ -85,7 +87,7 @@
         </style>
         </head>
         <body>
-            <audio src="https://files.catbox.moe/nfq21y.mp3" loop id="audio" style="position: fixed; z-index: 100;"></audio>
+            <audio src="https://files.catbox.moe/vehev1.mp3" loop id="audio" style="position: fixed; z-index: 100;"></audio>
             <h1 class="title">Bingo Game!</h1>
             <button id="playmusicBtn">▶︎</button>
             <canvas id="snowCanvas" class="snow-animation"></canvas>
